@@ -441,12 +441,12 @@ const groups = new Map();
 const meshes = new Map();
 
 
+
 function addOrbit(radius, index) {
   const points = [];
+  const segments = 1024;
 
-  const segments = 512;
-
-  for (let i = 0; i < segments; i++) {
+  for (let i = 0; i <= segments; i++) {
     const angle = (i / segments) * Math.PI * 2;
 
     points.push(
@@ -464,13 +464,15 @@ function addOrbit(radius, index) {
   const material = new THREE.LineBasicMaterial({
     color: 0x7889b8,
     transparent: true,
-    opacity: 0.28
+    opacity: 0.22,
+    depthWrite: false
   });
 
-  orbitalRoot.add(
-    new THREE.LineLoop(geometry, material)
-  );
+  const orbit = new THREE.LineLoop(geometry, material);
+
+  orbitalRoot.add(orbit);
 }
+
 
 
 function addAtmosphere(parent, radius, color, opacity = 0.13) {
