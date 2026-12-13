@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#050814">
+  <title>SolarSystemAR — 3D Сонячна система</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script type="importmap">
+    {"imports":{
+      "three":"https://cdn.jsdelivr.net/npm/three@0.164.1/build/three.module.js",
+      "three/addons/":"https://cdn.jsdelivr.net/npm/three@0.164.1/examples/jsm/"
+    }}
+  </script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="index.html"><span class="brand-star">✦</span> SOLAR SYSTEM <span class="brand-muted">AR</span></a>
+    <div class="topbar-status"><span class="live-dot"></span> ІНТЕРАКТИВНА 3D-МОДЕЛЬ</div>
+    <nav><a class="active" href="index.html">3D-дослідження</a><a href="ar.html">AR-режим ↗</a></nav>
+  </header>
+
+  <main class="app">
+    <section class="viewport">
+      <canvas id="space"></canvas>
+      <div class="hero-copy">
+        <p class="eyebrow">НАША КОСМІЧНА СИСТЕМА</p>
+        <h1>Подорожуй<br><em>Сонячною системою</em></h1>
+        <p class="hero-sub">Обирай планети, наближай їх та досліджуй космос у 3D.</p>
+      </div>
+      <div class="scene-badge"><span></span> 3D СЦЕНА АКТИВНА</div>
+      <div class="view-controls">
+        <button id="system-view" class="view-btn active" type="button">Вся система</button>
+        <button id="focus-view" class="view-btn" type="button">Фокус на планеті</button>
+        <button id="reset-view" class="view-reset" type="button" aria-label="Скинути камеру" title="Скинути камеру">↺</button>
+      </div>
+      <div class="zoom-hint">Перетягуй мишкою — обертання камери <i>·</i> Коліщатко — наближення</div>
+      <div class="loading-screen" id="loading-screen"><div class="loader"></div><span>ЗАВАНТАЖЕННЯ КОСМІЧНОЇ СЦЕНИ</span></div>
+    </section>
+
+    <aside class="side-panel">
+      <div class="panel-heading">
+        <div><p class="eyebrow">НАВІГАЦІЯ</p><h2>Об'єкти системи</h2></div>
+        <span class="planet-count">08 ПЛАНЕТ</span>
+      </div>
+      <div class="planet-list" id="planet-list"></div>
+
+      <section class="planet-info" id="planet-info" aria-live="polite">
+        <div class="info-kicker"><span id="info-dot"></span><span id="info-type">ЗОРЯ · G2V</span></div>
+        <h2 id="info-name">Сонце</h2>
+        <p id="info-description">Зоря в центрі Сонячної системи. Її світло й гравітація визначають рух усіх планет.</p>
+        <div class="facts-grid">
+          <div><span>ДІАМЕТР</span><strong id="info-diameter">1 392 700 км</strong></div>
+          <div><span>ДО СОНЦЯ</span><strong id="info-distance">—</strong></div>
+          <div><span>ДОБА</span><strong id="info-day">~25 діб</strong></div>
+          <div><span>РІК</span><strong id="info-year">—</strong></div>
+        </div>
+      </section>
+
+      <section class="scale-card">
+        <div class="scale-heading"><span>МАСШТАБ ПЛАНЕТИ</span><strong id="scale-value">1.0×</strong></div>
+        <input id="planet-scale" type="range" min="0.7" max="3.5" step="0.1" value="1" aria-label="Масштаб планети">
+        <div class="scale-actions">
+          <button id="scale-down" type="button" aria-label="Зменшити планету">−</button>
+          <button id="scale-reset" type="button">Початковий розмір</button>
+          <button id="scale-up" type="button" aria-label="Збільшити планету">+</button>
+        </div>
+        <p class="scale-note">Збільшуй вибрану планету, щоб роздивитися її поверхню.</p>
+      </section>
+
+      <a class="ar-card" href="ar.html">
+        <span class="ar-icon">◎</span>
+        <span><strong>Перейти в AR</strong><small>Побачити систему через камеру</small></span>
+        <span class="ar-arrow">↗</span>
+      </a>
+      <p class="panel-footnote">Розміри й відстані в моделі адаптовані для зручного огляду.</p>
+    </aside>
+  </main>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

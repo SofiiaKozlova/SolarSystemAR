@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#050814">
+  <title>SolarSystemAR — AR-режим</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script src="https://aframe.io/releases/1.6.0/aframe.min.js"></script>
+  <script src="https://raw.githack.com/AR-js-org/AR.js/3.4.7/aframe/build/aframe-ar.js"></script>
+</head>
+<body class="ar-page">
+  <header class="topbar">
+    <a class="brand" href="index.html"><span class="brand-star">✦</span> SOLAR SYSTEM <span class="brand-muted">AR</span></a>
+    <nav><a href="index.html">3D-дослідження</a><a class="active" href="ar.html">AR-режим</a></nav>
+  </header>
+  <div class="ar-hint"><strong>Доповнена реальність</strong><span>Дозволь доступ до камери та наведи її на надруковану мітку Сонячної системи.</span></div>
+
+  <a-scene embedded arjs="sourceType: webcam; debugUIEnabled: false; trackingMethod: best; patternRatio: 0.65"
+    renderer="logarithmicDepthBuffer: true; antialias: true; alpha: true; colorManagement: true"
+    vr-mode-ui="enabled: false">
+    <a-assets timeout="60000">
+      <img id="tex-sun" src="textures/sun.jpg">
+      <img id="tex-mercury" src="textures/mercury.jpg">
+      <img id="tex-venus" src="textures/venus.jpg">
+      <img id="tex-earth" src="textures/earth.jpg">
+      <img id="tex-earth-clouds" src="textures/earth-clouds.png">
+      <img id="tex-mars" src="textures/mars.jpg">
+      <img id="tex-jupiter" src="textures/jupiter.jpg">
+      <img id="tex-saturn" src="textures/saturn.jpg">
+      <img id="tex-saturn-ring" src="textures/saturn-ring.png">
+      <img id="tex-uranus" src="textures/uranus.jpg">
+      <img id="tex-neptune" src="textures/neptune.jpg">
+    </a-assets>
+    <a-entity light="type: ambient; intensity: 1.05"></a-entity>
+    <a-entity light="type: point; intensity: 2.4; distance: 25" position="0 1 0"></a-entity>
+    <a-marker type="pattern" url="markers/solar-system.patt" smooth="true" smooth-count="5">
+      <a-entity id="ar-solar-system" position="0 .15 0" scale=".22 .22 .22"></a-entity>
+    </a-marker>
+    <a-entity camera></a-entity>
+  </a-scene>
+  <div class="ar-bottom">
+    <a href="markers/solar-system-marker.png" target="_blank" rel="noopener">Відкрити власну AR-мітку для друку</a>
+    <a href="index.html">Повернутися до 3D-моделі</a>
+  </div>
+  <script src="js/solar-system.js"></script>
+  <script>
+    window.addEventListener('DOMContentLoaded',()=>{
+      SolarSystemAR.build(document.querySelector('#ar-solar-system'),{compact:true});
+    });
+  </script>
+</body>
+</html>
