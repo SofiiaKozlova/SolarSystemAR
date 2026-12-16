@@ -1,39 +1,201 @@
+
 <!DOCTYPE html>
 <html lang="uk">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="viewport"
+        content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+
   <meta name="theme-color" content="#050814">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
+
   <title>SolarSystemAR — AR-режим</title>
+
   <link rel="stylesheet" href="css/style.css">
 
-  <!-- A-Frame та AR.js: сумісні версії для marker-based AR -->
+  <!-- A-Frame -->
   <script src="https://aframe.io/releases/1.6.0/aframe.min.js"></script>
+
+  <!-- AR.js -->
   <script src="https://raw.githack.com/AR-js-org/AR.js/3.4.7/aframe/build/aframe-ar.js"></script>
+
+  <style>
+    /* Основний екран */
+    html,
+    body {
+      margin: 0 !important;
+      padding: 0 !important;
+      width: 100%;
+      height: 100%;
+      overflow: hidden !important;
+    }
+
+    body.ar-page {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      height: 100dvh;
+      overflow: hidden !important;
+      background: transparent !important;
+      isolation: isolate;
+    }
+
+    /* Прибираємо фонові декоративні шари */
+    body.ar-page::before,
+    body.ar-page::after {
+      display: none !important;
+      content: none !important;
+    }
+
+    /* ВІДЕО З КАМЕРИ */
+    body.ar-page #arjs-video {
+      display: block !important;
+
+      position: fixed !important;
+
+      top: 0 !important;
+      left: 0 !important;
+
+      width: 100vw !important;
+      height: 100vh !important;
+      height: 100dvh !important;
+
+      max-width: none !important;
+      max-height: none !important;
+
+      margin: 0 !important;
+      padding: 0 !important;
+
+      object-fit: cover !important;
+      object-position: center center !important;
+
+      transform: none !important;
+
+      z-index: 0 !important;
+      pointer-events: none !important;
+    }
+
+    /* AR-СЦЕНА ПОВЕРХ КАМЕРИ */
+    body.ar-page a-scene {
+      display: block !important;
+
+      position: fixed !important;
+
+      top: 0 !important;
+      left: 0 !important;
+
+      width: 100vw !important;
+      height: 100vh !important;
+      height: 100dvh !important;
+
+      margin: 0 !important;
+      padding: 0 !important;
+
+      overflow: hidden !important;
+      background: transparent !important;
+
+      z-index: 1 !important;
+    }
+
+    /* Полотно 3D-сцени */
+    body.ar-page a-scene canvas.a-canvas {
+      position: absolute !important;
+
+      top: 0 !important;
+      left: 0 !important;
+
+      width: 100% !important;
+      height: 100% !important;
+
+      display: block !important;
+      pointer-events: none !important;
+    }
+
+    /* Елементи інтерфейсу поверх камери */
+    body.ar-page > .topbar,
+    body.ar-page > .ar-hint {
+      position: relative;
+      z-index: 20 !important;
+    }
+
+    body.ar-page > .ar-bottom {
+      position: fixed !important;
+
+      left: 12px !important;
+      right: 12px !important;
+      bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+
+      z-index: 20 !important;
+    }
+
+    /* Мобільні пристрої */
+    @media (max-width: 768px) {
+      body.ar-page #arjs-video {
+        object-fit: cover !important;
+        object-position: center center !important;
+      }
+
+      body.ar-page a-scene {
+        width: 100vw !important;
+        height: 100vh !important;
+        height: 100dvh !important;
+      }
+    }
+  </style>
 </head>
+
 <body class="ar-page">
+
+  <!-- Верхня панель -->
   <header class="topbar">
-    <a class="brand" href="index.html"><span class="brand-star">✦</span> SOLAR SYSTEM <span class="brand-muted">AR</span></a>
+    <a class="brand" href="index.html">
+      <span class="brand-star">✦</span>
+      SOLAR SYSTEM
+      <span class="brand-muted">AR</span>
+    </a>
+
     <nav>
       <a href="index.html">3D-дослідження</a>
       <a class="active" href="ar.html">AR-режим</a>
     </nav>
   </header>
 
+  <!-- Повідомлення користувачу -->
   <div class="ar-hint" role="status" aria-live="polite">
     <strong>Доповнена реальність</strong>
-    <span id="ar-status">Запускаємо камеру. Дозволь доступ до неї та наведи камеру на мітку Сонячної системи.</span>
+
+    <span id="ar-status">
+      Запускаємо камеру. Дозволь доступ до неї
+      та наведи камеру на мітку Сонячної системи.
+    </span>
   </div>
 
+  <!-- AR-СЦЕНА -->
   <a-scene
     embedded
-    arjs="sourceType: webcam; debugUIEnabled: false; trackingMethod: best; patternRatio: 0.65"
-    renderer="logarithmicDepthBuffer: false; antialias: false; alpha: true; precision: medium; colorManagement: true"
+
+    arjs="
+      sourceType: webcam;
+      debugUIEnabled: false;
+      trackingMethod: best;
+      patternRatio: 0.65;
+    "
+
+    renderer="
+      logarithmicDepthBuffer: false;
+      antialias: false;
+      alpha: true;
+      precision: medium;
+      colorManagement: true;
+    "
+
     vr-mode-ui="enabled: false"
   >
+
+    <!-- Текстури планет -->
     <a-assets timeout="60000">
+
       <img id="tex-sun" src="textures/sun.jpg" alt="">
       <img id="tex-mercury" src="textures/mercury.jpg" alt="">
       <img id="tex-venus" src="textures/venus.jpg" alt="">
@@ -45,11 +207,20 @@
       <img id="tex-saturn-ring" src="textures/saturn-ring.png" alt="">
       <img id="tex-uranus" src="textures/uranus.jpg" alt="">
       <img id="tex-neptune" src="textures/neptune.jpg" alt="">
+
     </a-assets>
 
-    <a-entity light="type: ambient; intensity: 1.05"></a-entity>
-    <a-entity light="type: point; intensity: 2.4; distance: 25" position="0 1 0"></a-entity>
+    <!-- Освітлення -->
+    <a-entity
+      light="type: ambient; intensity: 1.05">
+    </a-entity>
 
+    <a-entity
+      light="type: point; intensity: 2.4; distance: 25"
+      position="0 1 0">
+    </a-entity>
+
+    <!-- МІТКА СОНЯЧНОЇ СИСТЕМИ -->
     <a-marker
       id="solar-system-marker"
       type="pattern"
@@ -58,52 +229,193 @@
       smooth-count="3"
       emitevents="true"
     >
-      <a-entity id="ar-solar-system" position="0 .15 0" scale=".22 .22 .22"></a-entity>
+
+      <!-- 3D-модель -->
+      <a-entity
+        id="ar-solar-system"
+        position="0 .15 0"
+        scale=".22 .22 .22">
+      </a-entity>
+
     </a-marker>
 
+    <!-- Камера AR -->
     <a-entity camera></a-entity>
+
   </a-scene>
 
+  <!-- Нижня панель -->
   <div class="ar-bottom">
-    <a href="markers/solar-system-marker.png" target="_blank" rel="noopener">Відкрити власну AR-мітку для друку</a>
-    <a href="index.html">Повернутися до 3D-моделі</a>
+
+    <a href="markers/solar-system-marker.png"
+       target="_blank"
+       rel="noopener">
+      Відкрити власну AR-мітку для друку
+    </a>
+
+    <a href="index.html">
+      Повернутися до 3D-моделі
+    </a>
+
   </div>
 
+  <!-- Підключення наявної 3D-моделі -->
   <script src="js/solar-system.js"></script>
+
   <script>
     (() => {
+
       const status = document.getElementById('ar-status');
-      const marker = document.getElementById('solar-system-marker');
-      const mount = document.getElementById('ar-solar-system');
 
-      // Показуємо, чи браузер зміг отримати відео з камери.
-      window.addEventListener('camera-init', () => {
-        status.textContent = 'Камера працює. Наведи її на мітку Сонячної системи.';
-      });
+      const marker =
+        document.getElementById('solar-system-marker');
 
-      window.addEventListener('arjs-video-loaded', () => {
-        status.textContent = 'Відео з камери завантажено. Наведи камеру на мітку Сонячної системи.';
-      });
+      const mount =
+        document.getElementById('ar-solar-system');
 
-      window.addEventListener('camera-error', () => {
-        status.textContent = 'Не вдалося запустити камеру. Перевір дозвіл на камеру в налаштуваннях браузера та перезавантаж сторінку.';
-      });
+      /*
+       * Примусово вирівнюємо відео камери.
+       * Це також спрацьовує, коли AR.js
+       * створює video-елемент із затримкою.
+       */
 
-      marker.addEventListener('markerFound', () => {
-        status.textContent = 'Мітку знайдено! Сонячна система має з’явитися на екрані.';
-      });
+      function fitCameraVideo() {
 
-      marker.addEventListener('markerLost', () => {
-        status.textContent = 'Наведи камеру на мітку Сонячної системи.';
-      });
+        const video =
+          document.getElementById('arjs-video');
 
-      // Створюємо модель після завантаження скрипта з її описом.
-      if (window.SolarSystemAR && mount) {
-        window.SolarSystemAR.build(mount, { compact: true });
-      } else {
-        status.textContent = 'Не вдалося завантажити 3D-модель. Перевір наявність js/solar-system.js.';
+        if (!video) return false;
+
+        video.setAttribute('playsinline', '');
+        video.setAttribute('webkit-playsinline', '');
+
+        video.style.setProperty(
+          'position', 'fixed', 'important'
+        );
+
+        video.style.setProperty(
+          'top', '0px', 'important'
+        );
+
+        video.style.setProperty(
+          'left', '0px', 'important'
+        );
+
+        video.style.setProperty(
+          'width', '100vw', 'important'
+        );
+
+        video.style.setProperty(
+          'height', '100dvh', 'important'
+        );
+
+        video.style.setProperty(
+          'object-fit', 'cover', 'important'
+        );
+
+        video.style.setProperty(
+          'object-position', 'center center', 'important'
+        );
+
+        video.style.setProperty(
+          'z-index', '0', 'important'
+        );
+
+        return true;
       }
+
+      // Перевіряємо відео після створення AR.js
+      if (!fitCameraVideo()) {
+
+        const observer = new MutationObserver(() => {
+
+          if (fitCameraVideo()) {
+            observer.disconnect();
+
+            status.textContent =
+              'Камера підключена. Наведи її на мітку Сонячної системи.';
+          }
+
+        });
+
+        observer.observe(document.body, {
+          childList: true,
+          subtree: true
+        });
+
+      }
+
+      // Перевірка після повороту смартфона
+      window.addEventListener('resize', fitCameraVideo);
+
+      window.addEventListener('orientationchange', () => {
+        window.setTimeout(fitCameraVideo, 200);
+      });
+
+      // Камера запустилася
+      window.addEventListener('camera-init', () => {
+
+        fitCameraVideo();
+
+        status.textContent =
+          'Камера працює. Наведи її на мітку Сонячної системи.';
+
+      });
+
+      // Відео завантажилося
+      window.addEventListener('arjs-video-loaded', () => {
+
+        fitCameraVideo();
+
+        status.textContent =
+          'Відео з камери завантажено. Наведи камеру на мітку.';
+
+      });
+
+      // Помилка камери
+      window.addEventListener('camera-error', () => {
+
+        status.textContent =
+          'Не вдалося запустити камеру. Перевір дозвіл браузера на використання камери.';
+
+      });
+
+      // Мітку знайдено
+      marker.addEventListener('markerFound', () => {
+
+        status.textContent =
+          'Мітку знайдено! Сонячна система з’явилася на екрані.';
+
+      });
+
+      // Мітку втрачено
+      marker.addEventListener('markerLost', () => {
+
+        status.textContent =
+          'Мітку не видно. Наведи камеру на мітку Сонячної системи.';
+
+      });
+
+      // Створення наявної 3D-моделі
+      if (
+        window.SolarSystemAR &&
+        typeof window.SolarSystemAR.build === 'function' &&
+        mount
+      ) {
+
+        window.SolarSystemAR.build(mount, {
+          compact: true
+        });
+
+      } else {
+
+        status.textContent =
+          'Не вдалося завантажити 3D-модель. Перевір js/solar-system.js.';
+
+      }
+
     })();
   </script>
+
 </body>
 </html>
