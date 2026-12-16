@@ -54,3 +54,64 @@ input[type=range]{width:100%;margin:12px 0 10px;accent-color:#a89cff;cursor:poin
 .ar-bottom a{padding:10px 14px;border:1px solid var(--line);border-radius:9px;background:rgba(5,9,22,.85);color:white;text-decoration:none;font-size:10px}
 @media(max-width:900px){.app{grid-template-columns:minmax(0,1fr) 300px}.topbar-status{display:none}.side-panel{padding:17px 14px}}
 @media(max-width:650px){html,body{height:auto;min-height:100%;overflow:auto}.topbar{height:60px;padding:0 15px}.brand{font-size:11px}nav{gap:13px}nav a{font-size:9px}.app{height:auto;min-height:calc(100vh - 60px);grid-template-columns:1fr}.viewport{height:68vh;min-height:480px}.side-panel{border-left:0;border-top:1px solid var(--line);overflow:visible;padding:17px}.hero-copy{left:18px;top:20px}.hero-copy h1{font-size:34px}.hero-sub{font-size:10px;max-width:230px}.scene-badge{right:12px;top:15px;font-size:7px}.view-controls{left:13px;bottom:43px}.view-btn{padding:9px 10px;font-size:9px}.zoom-hint{left:15px;bottom:15px;font-size:8px}}
+
+/* AR-режим: камера має бути під прозорим 3D-шаром, але над фоном сторінки. */
+body.ar-page{
+  position:fixed!important;
+  inset:0!important;
+  width:100vw!important;
+  height:100vh!important;
+  height:100dvh!important;
+  min-height:0!important;
+  overflow:hidden!important;
+  background:#000!important;
+  isolation:isolate;
+  overscroll-behavior:none;
+}
+body.ar-page::before{display:none!important}
+
+/* Відео камери створює AR.js як окремий елемент у body. */
+body.ar-page>video{
+  z-index:0!important;
+  pointer-events:none!important;
+}
+
+/* Прозора сцена та canvas розташовані поверх відео камери. */
+body.ar-page a-scene{
+  position:fixed!important;
+  inset:0!important;
+  display:block!important;
+  width:100vw!important;
+  height:100vh!important;
+  height:100dvh!important;
+  z-index:1!important;
+  overflow:hidden!important;
+  background:transparent!important;
+}
+body.ar-page a-scene canvas{
+  position:absolute!important;
+  inset:0!important;
+  display:block!important;
+  width:100%!important;
+  height:100%!important;
+  z-index:1!important;
+  pointer-events:none!important;
+}
+
+body.ar-page .topbar,
+body.ar-page .ar-hint,
+body.ar-page .ar-bottom{
+  z-index:20!important;
+}
+body.ar-page .topbar{position:absolute!important;top:0;left:0;right:0}
+body.ar-page .ar-hint{top:88px;max-width:calc(100vw - 24px)}
+body.ar-page .ar-bottom{bottom:max(17px,env(safe-area-inset-bottom))}
+
+@media(max-width:650px){
+  body.ar-page .topbar{height:60px;padding-left:15px;padding-right:15px}
+  body.ar-page .ar-hint{top:calc(70px + env(safe-area-inset-top));padding:11px 12px}
+  body.ar-page .ar-hint strong{font-size:11px}
+  body.ar-page .ar-hint span{font-size:9px;line-height:1.4;display:block}
+  body.ar-page .ar-bottom{left:10px;right:10px;bottom:max(12px,env(safe-area-inset-bottom));gap:7px}
+  body.ar-page .ar-bottom a{padding:9px 10px;font-size:9px;text-align:center}
+}

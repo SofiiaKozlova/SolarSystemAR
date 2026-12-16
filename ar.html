@@ -2,52 +2,108 @@
 <html lang="uk">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="theme-color" content="#050814">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
   <title>SolarSystemAR — AR-режим</title>
   <link rel="stylesheet" href="css/style.css">
+
+  <!-- A-Frame та AR.js: сумісні версії для marker-based AR -->
   <script src="https://aframe.io/releases/1.6.0/aframe.min.js"></script>
   <script src="https://raw.githack.com/AR-js-org/AR.js/3.4.7/aframe/build/aframe-ar.js"></script>
 </head>
 <body class="ar-page">
   <header class="topbar">
     <a class="brand" href="index.html"><span class="brand-star">✦</span> SOLAR SYSTEM <span class="brand-muted">AR</span></a>
-    <nav><a href="index.html">3D-дослідження</a><a class="active" href="ar.html">AR-режим</a></nav>
+    <nav>
+      <a href="index.html">3D-дослідження</a>
+      <a class="active" href="ar.html">AR-режим</a>
+    </nav>
   </header>
-  <div class="ar-hint"><strong>Доповнена реальність</strong><span>Дозволь доступ до камери та наведи її на надруковану мітку Сонячної системи.</span></div>
 
-  <a-scene embedded arjs="sourceType: webcam; debugUIEnabled: false; trackingMethod: best; patternRatio: 0.65"
-    renderer="logarithmicDepthBuffer: true; antialias: true; alpha: true; colorManagement: true"
-    vr-mode-ui="enabled: false">
+  <div class="ar-hint" role="status" aria-live="polite">
+    <strong>Доповнена реальність</strong>
+    <span id="ar-status">Запускаємо камеру. Дозволь доступ до неї та наведи камеру на мітку Сонячної системи.</span>
+  </div>
+
+  <a-scene
+    embedded
+    arjs="sourceType: webcam; debugUIEnabled: false; trackingMethod: best; patternRatio: 0.65"
+    renderer="logarithmicDepthBuffer: false; antialias: false; alpha: true; precision: medium; colorManagement: true"
+    vr-mode-ui="enabled: false"
+  >
     <a-assets timeout="60000">
-      <img id="tex-sun" src="textures/sun.jpg">
-      <img id="tex-mercury" src="textures/mercury.jpg">
-      <img id="tex-venus" src="textures/venus.jpg">
-      <img id="tex-earth" src="textures/earth.jpg">
-      <img id="tex-earth-clouds" src="textures/earth-clouds.png">
-      <img id="tex-mars" src="textures/mars.jpg">
-      <img id="tex-jupiter" src="textures/jupiter.jpg">
-      <img id="tex-saturn" src="textures/saturn.jpg">
-      <img id="tex-saturn-ring" src="textures/saturn-ring.png">
-      <img id="tex-uranus" src="textures/uranus.jpg">
-      <img id="tex-neptune" src="textures/neptune.jpg">
+      <img id="tex-sun" src="textures/sun.jpg" alt="">
+      <img id="tex-mercury" src="textures/mercury.jpg" alt="">
+      <img id="tex-venus" src="textures/venus.jpg" alt="">
+      <img id="tex-earth" src="textures/earth.jpg" alt="">
+      <img id="tex-earth-clouds" src="textures/earth-clouds.png" alt="">
+      <img id="tex-mars" src="textures/mars.jpg" alt="">
+      <img id="tex-jupiter" src="textures/jupiter.jpg" alt="">
+      <img id="tex-saturn" src="textures/saturn.jpg" alt="">
+      <img id="tex-saturn-ring" src="textures/saturn-ring.png" alt="">
+      <img id="tex-uranus" src="textures/uranus.jpg" alt="">
+      <img id="tex-neptune" src="textures/neptune.jpg" alt="">
     </a-assets>
+
     <a-entity light="type: ambient; intensity: 1.05"></a-entity>
     <a-entity light="type: point; intensity: 2.4; distance: 25" position="0 1 0"></a-entity>
-    <a-marker type="pattern" url="markers/solar-system.patt" smooth="true" smooth-count="5">
+
+    <a-marker
+      id="solar-system-marker"
+      type="pattern"
+      url="markers/solar-system.patt"
+      smooth="true"
+      smooth-count="3"
+      emitevents="true"
+    >
       <a-entity id="ar-solar-system" position="0 .15 0" scale=".22 .22 .22"></a-entity>
     </a-marker>
+
     <a-entity camera></a-entity>
   </a-scene>
+
   <div class="ar-bottom">
     <a href="markers/solar-system-marker.png" target="_blank" rel="noopener">Відкрити власну AR-мітку для друку</a>
     <a href="index.html">Повернутися до 3D-моделі</a>
   </div>
+
   <script src="js/solar-system.js"></script>
   <script>
-    window.addEventListener('DOMContentLoaded',()=>{
-      SolarSystemAR.build(document.querySelector('#ar-solar-system'),{compact:true});
-    });
+    (() => {
+      const status = document.getElementById('ar-status');
+      const marker = document.getElementById('solar-system-marker');
+      const mount = document.getElementById('ar-solar-system');
+
+      // Показуємо, чи браузер зміг отримати відео з камери.
+      window.addEventListener('camera-init', () => {
+        status.textContent = 'Камера працює. Наведи її на мітку Сонячної системи.';
+      });
+
+      window.addEventListener('arjs-video-loaded', () => {
+        status.textContent = 'Відео з камери завантажено. Наведи камеру на мітку Сонячної системи.';
+      });
+
+      window.addEventListener('camera-error', () => {
+        status.textContent = 'Не вдалося запустити камеру. Перевір дозвіл на камеру в налаштуваннях браузера та перезавантаж сторінку.';
+      });
+
+      marker.addEventListener('markerFound', () => {
+        status.textContent = 'Мітку знайдено! Сонячна система має з’явитися на екрані.';
+      });
+
+      marker.addEventListener('markerLost', () => {
+        status.textContent = 'Наведи камеру на мітку Сонячної системи.';
+      });
+
+      // Створюємо модель після завантаження скрипта з її описом.
+      if (window.SolarSystemAR && mount) {
+        window.SolarSystemAR.build(mount, { compact: true });
+      } else {
+        status.textContent = 'Не вдалося завантажити 3D-модель. Перевір наявність js/solar-system.js.';
+      }
+    })();
   </script>
 </body>
 </html>
